@@ -391,8 +391,8 @@ class LegislationAPIPipeline:
         
         Args:
             title_id: The title ID
-            doc_type: Filter by document type
-            format: Filter by format (e.g., 'xml', 'pdf', 'html')
+            doc_type: Filter by document type (e.g., 'Primary')
+            format: Filter by format (e.g., 'Pdf', 'Word', 'Xml')
             **kwargs: Additional query parameters
             
         Returns:
@@ -400,18 +400,18 @@ class LegislationAPIPipeline:
         """
         documents = []
         
-        # Build the find endpoint
-        endpoint = f"documents/find(titleid='{title_id}'"
-        
+        # Build filter expression - use OData filter on the base endpoint
+        filters = [f"titleId eq '{title_id}'"]
         if doc_type:
-            endpoint += f",type='{doc_type}'"
+            filters.append(f"type eq '{doc_type}'")
         if format:
-            endpoint += f",format='{format}'"
+            filters.append(f"format eq '{format}'")
         
-        endpoint += ")"
+        filter_expr = " and ".join(filters)
         
         try:
-            data = self._make_request(endpoint)
+            # Use the base /documents endpoint with $filter instead of /find()
+            data = self._make_request_with_filter("documents", {}, filter_expr)
             value = data.get('value', [])
             
             for item in value:
@@ -479,13 +479,14 @@ class LegislationAPIPipeline:
         """
         versions = []
         
-        endpoint = f"Versions/find(titleId='{title_id}'"
-        if as_at:
-            endpoint += f",asAt='{as_at}'"
-        endpoint += ")"
+        # Build filter expression - use OData filter on the base endpoint
+        filters = [f"titleId eq '{title_id}'"]
+        
+        filter_expr = " and ".join(filters)
         
         try:
-            data = self._make_request(endpoint)
+            # Use the base /Versions endpoint with $filter instead of /find()
+            data = self._make_request_with_filter("Versions", {}, filter_expr)
             versions = data.get('value', [])
         except Exception as e:
             logger.error(f"Error getting versions for {title_id}: {e}")
