@@ -146,7 +146,7 @@ class LegislationAPIPipeline:
             return data
             
         except requests.exceptions.RequestException as e:
-            logger.error(f"Filtered request failed: {e}")
+            logger.warning(f"Filtered request failed: {e}")
             raise
     
     def _make_request(
@@ -411,14 +411,14 @@ class LegislationAPIPipeline:
         
         try:
             # Use the base /documents endpoint with $filter instead of /find()
-            data = self._make_request_with_filter("documents", {}, filter_expr)
+            data = self._make_request_with_filter("documents", kwargs, filter_expr)
             value = data.get('value', [])
             
             for item in value:
                 documents.append(item)
                 
         except Exception as e:
-            logger.error(f"Error getting documents for {title_id}: {e}")
+            logger.warning(f"Error getting documents for {title_id}: {e}")
         
         return documents
     
@@ -486,10 +486,10 @@ class LegislationAPIPipeline:
         
         try:
             # Use the base /Versions endpoint with $filter instead of /find()
-            data = self._make_request_with_filter("Versions", {}, filter_expr)
+            data = self._make_request_with_filter("Versions", kwargs, filter_expr)
             versions = data.get('value', [])
         except Exception as e:
-            logger.error(f"Error getting versions for {title_id}: {e}")
+            logger.warning(f"Error getting versions for {title_id}: {e}")
         
         return versions
     
